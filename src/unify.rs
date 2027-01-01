@@ -119,13 +119,10 @@ fn invert(g: &Globals, gamma: Lvl, sp: &[Value]) -> KResult<PRen> {
 fn rename(g: &Globals, m: MetaId, pren: &PRen, v: &Value) -> KResult<Term> {
     match force(g, v.clone()) {
         Value::VSort(l) => Ok(Term::Sort(l)),
-        Value::VRigid(l, sp) => pren.map.get(&l).map_or_else(
-            || Err(KError::Escape(l)),
-            |d| {
-                let idx = pren.dom - 1 - d;
-                rename_spine(g, m, pren, Term::Var(idx), &sp)
-            },
-        ),
+        Value::VRigid(l, sp) => pren.map.get(&l).map_or(Err(KError::Escape(l)), |d| {
+            let idx = pren.dom - 1 - d;
+            rename_spine(g, m, pren, Term::Var(idx), &sp)
+        }),
         Value::VFlex(m2, sp) => {
             if m2 == m {
                 return Err(KError::Occurs(m));

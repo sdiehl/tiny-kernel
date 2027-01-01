@@ -102,8 +102,7 @@ pub fn run_cmd(g: &mut Globals, c: &Cmd) -> KResult<Option<String>> {
             let body = d
                 .body
                 .as_ref()
-                .map(|v| format!(" := {}", quote(g, 0, v)))
-                .unwrap_or_default();
+                .map_or_else(String::new, |v| format!(" := {}", quote(g, 0, v)));
             Ok(Some(format!("{n} : {ty_t}{body}")))
         }
     }
